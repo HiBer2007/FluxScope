@@ -1054,13 +1054,15 @@
 
 
   <div id="nkd-panel" class="nkd-panel nkd-hidden">
-    <div class="nkd-resizer" id="nkd-resizer" title="拖拽调整调试面板高度"></div>
-    <div class="nkd-head">
-      <span class="nkd-title">GDB 调试 · NeoKeil</span>
-      <span class="nkd-url" id="nkd-url"></span>
-      <button class="btn" id="nkd-close" title="关闭调试面板">✕</button>
+    <div class="nkd-resizer" id="nkd-resizer" title="拖拽调整调试面板宽度"></div>
+    <div class="nkd-body">
+      <div class="nkd-head">
+        <span class="nkd-title">GDB 调试 · NeoKeil</span>
+        <span class="nkd-url" id="nkd-url"></span>
+        <button class="btn" id="nkd-close" title="关闭调试面板">✕</button>
+      </div>
+      <iframe id="nkd-frame" title="NeoKeil Debug"></iframe>
     </div>
-    <iframe id="nkd-frame" title="NeoKeil Debug"></iframe>
   </div>  <script src="oscilloscope.js"></script>
   <script src="widgets.js"></script>
   <script src="analysis.js"></script>
