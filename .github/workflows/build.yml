@@ -38,11 +38,15 @@ jobs:
         # sidecar: v0.1.6 (watch editing/rate/zh, narrow-panel stack, value column/tree, palette, bridge in NeoKeil dir, sidecar 0.1.12 dap via release v0.2.0)
         run: npm run tauri -- build
 
+      - name: Build headless bridge (for VS Code extension)
+        run: cargo build --release --bin fluxscope-bridge --manifest-path src-tauri/Cargo.toml
+
       - name: Collect artifacts
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item src-tauri/target/release/X-HiBer-DebugStudio.exe dist/ -ErrorAction SilentlyContinue
+          Copy-Item src-tauri/target/release/fluxscope-bridge.exe dist/ -ErrorAction SilentlyContinue
           Copy-Item src-tauri/target/release/*.exe dist/ -ErrorAction SilentlyContinue
           Get-ChildItem src-tauri/target/release/bundle/nsis -Filter *.exe -ErrorAction SilentlyContinue |
             Copy-Item -Destination dist/

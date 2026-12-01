@@ -16,6 +16,10 @@ path = "src/lib.rs"
 name = "X-HiBer-DebugStudio"
 path = "src/main.rs"
 
+[[bin]]
+name = "fluxscope-bridge"
+path = "src/bin/fluxscope_bridge.rs"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
