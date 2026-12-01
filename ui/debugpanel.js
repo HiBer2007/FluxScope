@@ -60,6 +60,20 @@
     ensureBackend().catch((e) => console.warn("NeoKeil 后端预启动失败", e));
   }, 800);
 
+  // 支持以 --open-debug 启动时直接展开调试面板（便于自动化/固定布局）
+  setTimeout(async () => {
+    try {
+      const boot = await invoke("get_bootstrap");
+      if (boot && boot.open_debug && panel.classList.contains("nkd-hidden")) {
+        await ensureBackend();
+        panel.classList.remove("nkd-hidden");
+        btn.classList.add("is-active");
+      }
+    } catch (e) {
+      /* 忽略 */
+    }
+  }, 1200);
+
   setInterval(async () => {
     try {
       const s = await invoke("neokeil_status");
