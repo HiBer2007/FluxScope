@@ -18,11 +18,13 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State};
 
+mod bridge;
 mod neokeil;
 
 struct AppState {
     engine: Arc<TelemetryEngine>,
     mcp_online: bool,
+    bridge_url: String,
     screenshot_waiters: Arc<Mutex<Vec<Sender<Result<PathBuf, String>>>>>,
 }
 
@@ -39,6 +41,7 @@ fn get_bootstrap(state: State<'_, AppState>) -> Value {
         "ai_prompt": build_universal_ai_prompt(),
         "mcp_tools": mcp_tools_schema(),
         "open_debug": std::env::args().any(|a| a == "--open-debug"),
+        "bridge_url": state.bridge_url,
     })
 }
 
@@ -684,6 +687,18 @@ fn main() {
     let profile = StudioProfile::load_or_default(None);
     let engine = TelemetryEngine::new(profile);
 
+    // 本地 HTTP 桥：供 VS Code 面板/浏览器直接使用真实波形数据
+    let bridge_port = std::env::args()
+        .position(|a| a == "--bridge-port")
+        .and_then(|i| std::env::args().nth(i + 1))
+        .and_then(|v| v.parse::<u16>().ok())
+        .unwrap_or_else(bridge::default_port);
+    let bridge_enabled = !std::env::args().any(|a| a == "--no-bridge");
+    let bridge_url = format!("http://127.0.0.1:{bridge_port}/");
+    if bridge_enabled {
+        bridge::spawn(Arc::clone(&engine), bridge_port);
+    }
+
     if let Some(csv_p) = parse_cli_csv_arg() {
         let _ = engine.load_csv_instant(&csv_p, None, false);
     }
@@ -750,6 +765,7 @@ fn main() {
             app.manage(AppState {
                 engine: Arc::clone(&eng_setup),
                 mcp_online: mcp_ok,
+                bridge_url: bridge_url.clone(),
                 screenshot_waiters: waiters_setup,
             });
             Ok(())
