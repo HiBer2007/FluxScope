@@ -38,6 +38,7 @@ fn get_bootstrap(state: State<'_, AppState>) -> Value {
         "data_dir": app_data_dir().to_string_lossy(),
         "ai_prompt": build_universal_ai_prompt(),
         "mcp_tools": mcp_tools_schema(),
+        "open_debug": std::env::args().any(|a| a == "--open-debug"),
     })
 }
 
