@@ -35,6 +35,7 @@ jobs:
           Get-Item $dst | Select-Object Name, Length
 
       - name: Build bundled app (NSIS installer + exe)
+        # sidecar: v0.1.6 (watch editing/rate/zh)
         run: npm run tauri -- build
 
       - name: Collect artifacts
