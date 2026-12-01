@@ -13,7 +13,7 @@ name = "fluxscope_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "FluxScope"
+name = "X-HiBer-DebugStudio"
 path = "src/main.rs"
 
 [build-dependencies]
