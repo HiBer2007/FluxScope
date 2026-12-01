@@ -252,13 +252,19 @@ const SCOPE_HTML: &str = r##"<!doctype html>
   const $=id=>document.getElementById(id);
   const cv=$("cv"), ctx=cv.getContext("2d");
   let lastSeq=-1, plots=[], dpr=window.devicePixelRatio||1;
-  function resize(){ const r=cv.getBoundingClientRect(); cv.width=r.width*dpr; cv.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); lastSeq=-1; }
+  function resize(){
+    const w=cv.clientWidth||window.innerWidth;
+    const h=Math.max(200, window.innerHeight - 78);
+    cv.style.height=h+"px";
+    cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); lastSeq=-1;
+    draw();
+  }
   window.addEventListener("resize", resize);
   async function api(path, opts){ const r=await fetch(path, opts||{}); return r.json(); }
   async function ports(){
     try{ const r=await api("/api/ports"); const sel=$("port"); const cur=sel.value;
       sel.innerHTML="";
-      const list=(r.ports||[]).map(p=>p.port_name||p.name||p);
+      const list=(r.ports||[]).map(p=>p.port||p.port_name||p.name||"").filter(Boolean);
       if(!list.length){ sel.innerHTML="<option value=''>无可用串口</option>"; return; }
       for(const p of list){ const o=document.createElement("option"); o.textContent=p; o.value=p; sel.appendChild(o); }
       if(cur) sel.value=cur;
@@ -310,7 +316,7 @@ const SCOPE_HTML: &str = r##"<!doctype html>
           return '<span class="lg"><span class="dot" style="background:'+(tr.color||"#4ea1ff")+'"></span>'+
                  k+' <span class="val">'+(r.channel_vals[k]).toFixed(3)+'</span></span>';
         }).join("");
-        if(r.data_seq!==lastSeq){ lastSeq=r.data_seq; draw(); }
+        if(r.data_seq!==lastSeq || r.traces){ lastSeq=r.data_seq; draw(); }
       }
     }catch(e){}
   }
