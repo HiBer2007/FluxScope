@@ -694,10 +694,16 @@ fn main() {
         .and_then(|v| v.parse::<u16>().ok())
         .unwrap_or_else(bridge::default_port);
     let bridge_enabled = !std::env::args().any(|a| a == "--no-bridge");
-    let bridge_url = format!("http://127.0.0.1:{bridge_port}/");
-    if bridge_enabled {
-        bridge::spawn(Arc::clone(&engine), bridge_port);
-    }
+    let bridge_port = if bridge_enabled {
+        bridge::spawn(Arc::clone(&engine), bridge_port)
+    } else {
+        0
+    };
+    let bridge_url = if bridge_port > 0 {
+        format!("http://127.0.0.1:{bridge_port}/")
+    } else {
+        String::new()
+    };
 
     if let Some(csv_p) = parse_cli_csv_arg() {
         let _ = engine.load_csv_instant(&csv_p, None, false);

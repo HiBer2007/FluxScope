@@ -19,21 +19,36 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 const DEFAULT_PORT: u16 = 18080;
 
-pub fn spawn(engine: Arc<TelemetryEngine>, port: u16) {
-    std::thread::spawn(move || run(engine, port));
+/// 在 base..base+9 中寻找可用端口，绑定成功返回实际端口（0 = 全部失败）。
+pub fn spawn(engine: Arc<TelemetryEngine>, base: u16) -> u16 {
+    for offset in 0..10u16 {
+        let port = base.saturating_add(offset);
+        match Server::http(("127.0.0.1", port)) {
+            Ok(server) => {
+                eprintln!("[bridge] listening on http://127.0.0.1:{port}/");
+                write_discovery(port);
+                std::thread::spawn(move || run(engine, server));
+                return port;
+            }
+            Err(e) => eprintln!("[bridge] bind 127.0.0.1:{port} failed: {e}"),
+        }
+    }
+    0
 }
 
-fn run(engine: Arc<TelemetryEngine>, port: u16) {
-    let server = match Server::http(("127.0.0.1", port)) {
-        Ok(s) => s,
-        Err(e) => {
-            eprintln!("[bridge] bind 127.0.0.1:{port} failed: {e}");
-            return;
-        }
-    };
-    eprintln!("[bridge] listening on http://127.0.0.1:{port}/");
+fn run(engine: Arc<TelemetryEngine>, server: Server) {
     for request in server.incoming_requests() {
         let _ = handle(&engine, request);
+    }
+}
+
+/// 写一个发现文件，供 VS Code 插件/外部工具读取实际端口
+fn write_discovery(port: u16) {
+    if let Some(dir) = std::env::var_os("LOCALAPPDATA") {
+        let dir = std::path::PathBuf::from(dir).join("X-HiBer-DebugStudio");
+        let _ = std::fs::create_dir_all(&dir);
+        let body = format!("{{\"port\":{port},\"url\":\"http://127.0.0.1:{port}/\"}}");
+        let _ = std::fs::write(dir.join("bridge.json"), body);
     }
 }
 
