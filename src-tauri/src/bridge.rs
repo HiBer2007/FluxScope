@@ -176,7 +176,7 @@ fn handle(engine: &Arc<TelemetryEngine>, mut req: Request) -> Result<(), ()> {
         }
         _ => text_response(req, 404, "not found", "text/plain; charset=utf-8"),
     }
-    .map_err(|_| ())
+    Ok(())
 }
 
 fn parse_query(url: &str) -> std::collections::HashMap<String, String> {
