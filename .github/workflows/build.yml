@@ -29,7 +29,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path src-tauri/binaries | Out-Null
-          $url = "https://github.com/HiBer2007/X-HiBer-NeoKeilDebug/releases/download/v0.1.2/neokeil-debug.exe"
+          $url = "https://github.com/HiBer2007/X-HiBer-NeoKeilDebug/releases/download/v0.1.3/neokeil-debug.exe"
           $dst = "src-tauri/binaries/neokeil-debug-x86_64-pc-windows-msvc.exe"
           Invoke-WebRequest -Uri $url -OutFile $dst
           Get-Item $dst | Select-Object Name, Length

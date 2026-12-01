@@ -22,7 +22,7 @@
     if (port) return port;
     const r = await invoke("neokeil_start");
     port = r.port;
-    frame.src = `http://127.0.0.1:${port}/`;
+    frame.src = `http://127.0.0.1:${port}/?theme=dark`;
     urlText.textContent = `127.0.0.1:${port}`;
     return port;
   }
