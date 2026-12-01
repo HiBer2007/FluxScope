@@ -29,13 +29,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path src-tauri/binaries | Out-Null
-          $url = "https://github.com/HiBer2007/X-HiBer-NeoKeilDebug/releases/download/v0.1.12/neokeil-debug.exe"
+          $url = "https://github.com/HiBer2007/X-HiBer-NeoKeilDebug/releases/download/v0.2.0/neokeil-debug.exe"
           $dst = "src-tauri/binaries/neokeil-debug-x86_64-pc-windows-msvc.exe"
           Invoke-WebRequest -Uri $url -OutFile $dst
           Get-Item $dst | Select-Object Name, Length
 
       - name: Build bundled app (NSIS installer + exe)
-        # sidecar: v0.1.6 (watch editing/rate/zh, narrow-panel stack, value column/tree, palette, bridge in NeoKeil dir, sidecar 0.1.12 dap)
+        # sidecar: v0.1.6 (watch editing/rate/zh, narrow-panel stack, value column/tree, palette, bridge in NeoKeil dir, sidecar 0.1.12 dap via release v0.2.0)
         run: npm run tauri -- build
 
       - name: Collect artifacts
