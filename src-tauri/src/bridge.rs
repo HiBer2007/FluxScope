@@ -196,7 +196,7 @@ pub fn default_port() -> u16 {
     DEFAULT_PORT
 }
 
-const SCOPE_HTML: &str = r#"<!doctype html>
+const SCOPE_HTML: &str = r##"<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>FluxScope · 远程示波器</title>
 <style>
@@ -302,4 +302,4 @@ const SCOPE_HTML: &str = r#"<!doctype html>
   resize(); setInterval(tick,150); tick();
 })();
 </script>
-</body></html>"#;
+</body></html>"##;
