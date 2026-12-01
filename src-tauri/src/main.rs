@@ -702,6 +702,16 @@ fn main() {
                     let _ = w.set_icon(ic.clone());
                 }
             }
+            // --open-debug：等前端挂载后自动展开调试面板
+            if std::env::args().any(|a| a == "--open-debug") {
+                if let Some(w) = app.get_webview_window("main") {
+                    std::thread::spawn(move || {
+                        std::thread::sleep(std::time::Duration::from_millis(1500));
+                        let js = "(function(){var n=0;var t=setInterval(function(){n++;if(window.__NKD__){clearInterval(t);window.__NKD__.open();}else if(n>80){clearInterval(t);}},250);})();";
+                        let _ = w.eval(js);
+                    });
+                }
+            }
             let handle: AppHandle = app.handle().clone();
             #[cfg(feature = "live-ui")]
             if let Some(ui_d) = live_ui_dir {

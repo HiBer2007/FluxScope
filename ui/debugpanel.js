@@ -1,4 +1,4 @@
-/* X-HiBer NeoKeil Debug 内嵌面板：Rust 后端拉起 sidecar，面板用 iframe 嵌入 */
+/* X-HiBer NeoKeil Debug 停靠面板：Rust 后端拉起 sidecar，面板停靠在右侧读值抽屉右边 */
 (() => {
   const panel = document.getElementById("nkd-panel");
   const frame = document.getElementById("nkd-frame");
@@ -6,7 +6,14 @@
   const led = document.getElementById("ledNeoKeil");
   const urlText = document.getElementById("nkd-url");
   const closeBtn = document.getElementById("nkd-close");
+  const resizer = document.getElementById("nkd-resizer");
   if (!panel || !frame || !btn) return;
+
+  // 停靠到 workspace 布局内（右侧、读值抽屉之后），不遮挡任何区域
+  const workspace = document.querySelector(".workspace-body");
+  if (workspace && panel.parentElement !== workspace) {
+    workspace.appendChild(panel);
+  }
 
   const invoke = (cmd, args) => {
     const t = window.__TAURI__;
@@ -18,6 +25,11 @@
   let port = 0;
   let busy = false;
 
+  // 宽度记忆
+  const WIDTH_KEY = "nkd.width";
+  const savedW = parseInt(localStorage.getItem(WIDTH_KEY) || "0", 10);
+  if (savedW > 0) panel.style.setProperty("--nkd-w", savedW + "px");
+
   async function ensureBackend() {
     if (port) return port;
     const r = await invoke("neokeil_start");
@@ -27,18 +39,26 @@
     return port;
   }
 
+  async function open() {
+    if (!panel.classList.contains("nkd-hidden")) return;
+    await ensureBackend();
+    panel.classList.remove("nkd-hidden");
+    btn.classList.add("is-active");
+    localStorage.setItem("nkd.open", "1");
+  }
+
+  function close() {
+    panel.classList.add("nkd-hidden");
+    btn.classList.remove("is-active");
+    localStorage.setItem("nkd.open", "0");
+  }
+
   async function toggle() {
     if (busy) return;
     busy = true;
     try {
-      if (panel.classList.contains("nkd-hidden")) {
-        await ensureBackend();
-        panel.classList.remove("nkd-hidden");
-        btn.classList.add("is-active");
-      } else {
-        panel.classList.add("nkd-hidden");
-        btn.classList.remove("is-active");
-      }
+      if (panel.classList.contains("nkd-hidden")) await open();
+      else close();
     } catch (e) {
       console.error("NeoKeil 启动失败", e);
       urlText.textContent = String(e && e.message ? e.message : e);
@@ -48,27 +68,49 @@
   }
 
   btn.addEventListener("click", toggle);
-  if (closeBtn) {
-    closeBtn.addEventListener("click", () => {
-      panel.classList.add("nkd-hidden");
-      btn.classList.remove("is-active");
+  if (closeBtn) closeBtn.addEventListener("click", close);
+
+  // 拖拽调宽
+  if (resizer) {
+    let dragging = false;
+    let startX = 0;
+    let startW = 0;
+    resizer.addEventListener("mousedown", (e) => {
+      dragging = true;
+      startX = e.clientX;
+      startW = panel.getBoundingClientRect().width;
+      document.body.classList.add("nkd-resizing");
+      e.preventDefault();
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!dragging) return;
+      const max = Math.max(420, Math.floor(window.innerWidth * 0.78));
+      const w = Math.min(max, Math.max(360, startW + (startX - e.clientX)));
+      panel.style.setProperty("--nkd-w", w + "px");
+    });
+    window.addEventListener("mouseup", () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove("nkd-resizing");
+      const w = Math.round(panel.getBoundingClientRect().width);
+      localStorage.setItem(WIDTH_KEY, String(w));
     });
   }
 
-  // 启动后预拉起 sidecar，保证“一个 GUI 内随时可调试”
+  // 供 Rust 端 eval 调用（--open-debug / 自动化）
+  window.__NKD__ = { open, close, toggle, ensureBackend, getPort: () => port };
+
+  // 启动后预拉起 sidecar
   setTimeout(() => {
     ensureBackend().catch((e) => console.warn("NeoKeil 后端预启动失败", e));
   }, 800);
 
-  // 支持以 --open-debug 启动时直接展开调试面板（便于自动化/固定布局）
+  // --open-debug / 上次保持打开
   setTimeout(async () => {
     try {
       const boot = await invoke("get_bootstrap");
-      if (boot && boot.open_debug && panel.classList.contains("nkd-hidden")) {
-        await ensureBackend();
-        panel.classList.remove("nkd-hidden");
-        btn.classList.add("is-active");
-      }
+      const wantOpen = (boot && boot.open_debug) || localStorage.getItem("nkd.open") === "1";
+      if (wantOpen) await open();
     } catch (e) {
       /* 忽略 */
     }
