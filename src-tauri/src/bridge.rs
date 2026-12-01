@@ -45,7 +45,7 @@ fn run(engine: Arc<TelemetryEngine>, server: Server) {
 /// 写一个发现文件，供 VS Code 插件/外部工具读取实际端口
 fn write_discovery(port: u16) {
     if let Some(dir) = std::env::var_os("LOCALAPPDATA") {
-        let dir = std::path::PathBuf::from(dir).join("X-HiBer-DebugStudio");
+        let dir = std::path::PathBuf::from(dir).join("X-HiBer-NeoKeil");
         let _ = std::fs::create_dir_all(&dir);
         let body = format!("{{\"port\":{port},\"url\":\"http://127.0.0.1:{port}/\"}}");
         let _ = std::fs::write(dir.join("bridge.json"), body);
