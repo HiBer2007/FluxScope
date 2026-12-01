@@ -114,3 +114,24 @@ printf("%.2f,%.2f,%.3f,%.2f\n", speed_ref, speed_est, iq_fbk, vbus);
 - **联系邮箱 / Contact**：`ccdccd999@163.com`
 - **问题反馈 / Issues**：欢迎在 [GitHub Issues](https://github.com/ChengJiaAI/FluxScope/issues) 提交 Bug 反馈或新功能建议，也欢迎提交 PR 共建！
 - **开源协议 / License**：本项目基于 [MIT License](LICENSE) 开源。
+
+---
+
+## X-HiBer Debug Studio 集成（本 Fork 新增）
+
+本分支在原版基础上增加了与 [X-HiBer NeoKeil Debug](https://github.com/HiBer2007/X-HiBer-NeoKeilDebug)
+的联动：右下角状态胶囊显示调试后端状态，点击复制后端地址，右键可改端口，双击打开面板。
+
+- 启动 NeoKeil 后端（默认 `http://127.0.0.1:7890`）后，胶囊自动变为 `NeoKeil STOP / RUN`；
+- 地址保存在 `localStorage.neokeil.url`；
+- 后端地址可指向任意 `xh-neokeil-debug` 实例（含 VS Code 扩展内启动的实例）。
+
+构建（Windows 需 Rust + Node + WebView2）：
+
+```powershell
+npm install
+npm run tauri -- build --no-bundle
+# 产物：src-tauri/target/release/FluxScope.exe
+```
+
+CI：`.github/workflows/build.yml` 在 `windows-latest` 上构建并上传 `FluxScope.exe` 产物。

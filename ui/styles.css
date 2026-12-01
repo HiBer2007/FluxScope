@@ -2157,3 +2157,21 @@ input[type="color"] {
 .flash-highlight {
   animation: flashBorder 1.4s ease-out;
 }
+
+/* ---- X-HiBer NeoKeil Debug 集成 ---- */
+#neokeil-bar {
+  position: fixed; right: 14px; bottom: 14px; z-index: 9999;
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(20, 24, 32, 0.82); color: #dbe7f3;
+  font-size: 11px; font-family: var(--mono, monospace);
+  border: 1px solid rgba(120, 170, 220, 0.35);
+  cursor: pointer; user-select: none; backdrop-filter: blur(6px);
+}
+#neokeil-bar:hover { border-color: rgba(120, 170, 220, 0.8); }
+#neokeil-bar .nk-dot { width: 8px; height: 8px; border-radius: 50%; background: #888; }
+#neokeil-bar .nk-dot.off { background: #666; }
+#neokeil-bar .nk-dot.disconnected { background: #888; }
+#neokeil-bar .nk-dot.stopped { background: #e0a21a; }
+#neokeil-bar .nk-dot.running { background: #22b14c; }
+#neokeil-bar .nk-dot.exited { background: #d0453a; }
