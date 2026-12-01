@@ -143,7 +143,11 @@
           <svg class="svg-ic" id="icLock"><use href="#ic-lock"/></svg>
           <span id="lblLock">布局已锁</span>
         </button>
-        <button class="btn btn-icon" id="btnToggleTheme" title="切换深灰 / 浅白主题">
+        <button class="btn" id="btnNeoKeil" title="GDB 调试面板（NeoKeil）：断点/单步/变量/实例/寄存器/内存">
+          <svg class="svg-ic"><use href="#ic-terminal"/></svg>
+          <span>调试</span>
+          <span class="led-dot" id="ledNeoKeil"></span>
+        </button>        <button class="btn btn-icon" id="btnToggleTheme" title="切换深灰 / 浅白主题">
           <svg class="svg-ic" id="icTheme"><use href="#ic-sun"/></svg>
         </button>
         <button class="btn is-active" id="btnToggleDrawer" title="收起/呼出右侧实时数值与通道抽屉 (快捷键 Tab)">
@@ -1050,10 +1054,19 @@
 
   <div class="toast" id="toastBox"></div>
 
-  <script src="neokeil.js"></script>
+
+  <div id="nkd-panel" class="nkd-panel nkd-hidden">
+    <div class="nkd-head">
+      <span class="nkd-title">GDB 调试 · NeoKeil</span>
+      <span class="nkd-url" id="nkd-url"></span>
+      <button class="btn" id="nkd-close" title="关闭调试面板">✕</button>
+    </div>
+    <iframe id="nkd-frame" title="NeoKeil Debug"></iframe>
+  </div>  <script src="neokeil.js"></script>
   <script src="oscilloscope.js"></script>
   <script src="widgets.js"></script>
   <script src="analysis.js"></script>
+  <script src="debugpanel.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

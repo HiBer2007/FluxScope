@@ -2175,3 +2175,24 @@ input[type="color"] {
 #neokeil-bar .nk-dot.stopped { background: #e0a21a; }
 #neokeil-bar .nk-dot.running { background: #22b14c; }
 #neokeil-bar .nk-dot.exited { background: #d0453a; }
+/* ---- X-HiBer NeoKeil Debug 内嵌面板 ---- */
+.nkd-panel {
+  position: fixed; top: 46px; right: 0; bottom: 0;
+  width: min(820px, 54vw); min-width: 560px;
+  display: flex; flex-direction: column;
+  background: var(--bg, #0f1115);
+  border-left: 1px solid var(--line, #2a2f36);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.45);
+  z-index: 9000;
+}
+.nkd-panel.nkd-hidden { display: none; }
+.nkd-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 10px;
+  background: var(--panel, #161a20);
+  border-bottom: 1px solid var(--line, #2a2f36);
+}
+.nkd-title { font-size: 12px; font-weight: 600; letter-spacing: .3px; }
+.nkd-url { margin-left: auto; font-family: var(--mono, monospace); font-size: 11px; opacity: .65; }
+#nkd-frame { flex: 1; width: 100%; border: 0; background: #111; }
+#btnNeoKeil .led-dot { margin-left: 2px; }

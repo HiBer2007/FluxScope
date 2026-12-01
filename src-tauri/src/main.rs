@@ -18,6 +18,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State};
 
+mod neokeil;
+
 struct AppState {
     engine: Arc<TelemetryEngine>,
     mcp_online: bool,
@@ -694,7 +696,7 @@ fn main() {
     tauri::Builder::default()
         .setup(move |app| {
             if let Some(w) = app.get_webview_window("main") {
-                let _ = w.set_title("FluxScope");
+                let _ = w.set_title("X-HiBer Debug Studio");
                 if let Some(ic) = app.default_window_icon() {
                     let _ = w.set_icon(ic.clone());
                 }
@@ -741,6 +743,7 @@ fn main() {
             });
             Ok(())
         })
+        .manage(neokeil::NeoKeilState::default())
         .invoke_handler(tauri::generate_handler![
             get_bootstrap,
             get_viewport,
@@ -767,7 +770,18 @@ fn main() {
             profile_action,
             submit_screenshot_data,
             pick_file_dialog,
+            neokeil::neokeil_start,
+            neokeil::neokeil_stop,
+            neokeil::neokeil_status,
         ])
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         .expect("Failed to start FluxScope");
+
+    app.run(|app_handle, event| {
+        if let tauri::RunEvent::Exit = event {
+            if let Some(state) = app_handle.try_state::<neokeil::NeoKeilState>() {
+                state.stop();
+            }
+        }
+    });
 }

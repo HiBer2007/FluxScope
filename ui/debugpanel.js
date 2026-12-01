@@ -1,0 +1,67 @@
+/* X-HiBer NeoKeil Debug 内嵌面板：Rust 后端拉起 sidecar，面板用 iframe 嵌入 */
+(() => {
+  const panel = document.getElementById("nkd-panel");
+  const frame = document.getElementById("nkd-frame");
+  const btn = document.getElementById("btnNeoKeil");
+  const led = document.getElementById("ledNeoKeil");
+  const urlText = document.getElementById("nkd-url");
+  const closeBtn = document.getElementById("nkd-close");
+  if (!panel || !frame || !btn) return;
+
+  const invoke = (cmd, args) => {
+    const t = window.__TAURI__;
+    if (t && t.core && t.core.invoke) return t.core.invoke(cmd, args || {});
+    if (t && t.invoke) return t.invoke(cmd, args || {});
+    return Promise.reject(new Error("Tauri API 不可用（请在桌面版中使用）"));
+  };
+
+  let port = 0;
+  let busy = false;
+
+  async function ensureBackend() {
+    if (port) return port;
+    const r = await invoke("neokeil_start");
+    port = r.port;
+    frame.src = `http://127.0.0.1:${port}/`;
+    urlText.textContent = `127.0.0.1:${port}`;
+    return port;
+  }
+
+  async function toggle() {
+    if (busy) return;
+    busy = true;
+    try {
+      if (panel.classList.contains("nkd-hidden")) {
+        await ensureBackend();
+        panel.classList.remove("nkd-hidden");
+        btn.classList.add("is-active");
+      } else {
+        panel.classList.add("nkd-hidden");
+        btn.classList.remove("is-active");
+      }
+    } catch (e) {
+      console.error("NeoKeil 启动失败", e);
+      urlText.textContent = String(e && e.message ? e.message : e);
+    } finally {
+      busy = false;
+    }
+  }
+
+  btn.addEventListener("click", toggle);
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => {
+      panel.classList.add("nkd-hidden");
+      btn.classList.remove("is-active");
+    });
+  }
+
+  setInterval(async () => {
+    try {
+      const s = await invoke("neokeil_status");
+      if (s.running && s.port) port = s.port;
+      if (led) led.style.background = s.running ? "#22b14c" : "transparent";
+    } catch (e) {
+      /* 非 Tauri 环境忽略 */
+    }
+  }, 2500);
+})();

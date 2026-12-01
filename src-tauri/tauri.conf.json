@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "FluxScope",
+  "productName": "X-HiBer-DebugStudio",
   "version": "2.0.0",
   "identifier": "io.fluxscope.desktop",
   "build": {
@@ -12,7 +12,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "FluxScope",
+        "title": "X-HiBer Debug Studio",
         "width": 1540,
         "height": 900,
         "minWidth": 1080,
@@ -26,6 +26,7 @@
     }
   },
   "bundle": {
+    "externalBin": ["binaries/neokeil-debug"],
     "active": true,
     "targets": ["nsis", "dmg", "app"],
     "icon": [
