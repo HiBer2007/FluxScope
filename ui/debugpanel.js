@@ -9,10 +9,19 @@
   const resizer = document.getElementById("nkd-resizer");
   if (!panel || !frame || !btn) return;
 
-  // 停靠到 workspace 布局内（右侧、读值抽屉之后），不遮挡任何区域
+  // 底部堆叠：把 pages-host 包进 .main-col，调试面板作为其下方子项，
+  // 右侧读值抽屉保持完整可见，波形区只缩放高度、不缩窄。
   const workspace = document.querySelector(".workspace-body");
-  if (workspace && panel.parentElement !== workspace) {
-    workspace.appendChild(panel);
+  const pagesHost = document.querySelector(".pages-host");
+  if (workspace && pagesHost) {
+    let col = workspace.querySelector(".main-col");
+    if (!col) {
+      col = document.createElement("div");
+      col.className = "main-col";
+      workspace.insertBefore(col, pagesHost);
+      col.appendChild(pagesHost);
+    }
+    if (panel.parentElement !== col) col.appendChild(panel);
   }
 
   const invoke = (cmd, args) => {
@@ -25,10 +34,10 @@
   let port = 0;
   let busy = false;
 
-  // 宽度记忆
-  const WIDTH_KEY = "nkd.width";
-  const savedW = parseInt(localStorage.getItem(WIDTH_KEY) || "0", 10);
-  if (savedW > 0) panel.style.setProperty("--nkd-w", savedW + "px");
+  // 高度记忆
+  const HEIGHT_KEY = "nkd.height";
+  const savedH = parseInt(localStorage.getItem(HEIGHT_KEY) || "0", 10);
+  if (savedH > 0) panel.style.setProperty("--nkd-h", savedH + "px");
 
   async function ensureBackend() {
     if (port) return port;
@@ -70,30 +79,30 @@
   btn.addEventListener("click", toggle);
   if (closeBtn) closeBtn.addEventListener("click", close);
 
-  // 拖拽调宽
+  // 拖拽调高（顶部边缘）
   if (resizer) {
     let dragging = false;
-    let startX = 0;
-    let startW = 0;
+    let startY = 0;
+    let startH = 0;
     resizer.addEventListener("mousedown", (e) => {
       dragging = true;
-      startX = e.clientX;
-      startW = panel.getBoundingClientRect().width;
+      startY = e.clientY;
+      startH = panel.getBoundingClientRect().height;
       document.body.classList.add("nkd-resizing");
       e.preventDefault();
     });
     window.addEventListener("mousemove", (e) => {
       if (!dragging) return;
-      const max = Math.max(420, Math.floor(window.innerWidth * 0.78));
-      const w = Math.min(max, Math.max(360, startW + (startX - e.clientX)));
-      panel.style.setProperty("--nkd-w", w + "px");
+      const max = Math.floor(window.innerHeight * 0.78);
+      const h = Math.min(max, Math.max(180, startH + (startY - e.clientY)));
+      panel.style.setProperty("--nkd-h", h + "px");
     });
     window.addEventListener("mouseup", () => {
       if (!dragging) return;
       dragging = false;
       document.body.classList.remove("nkd-resizing");
-      const w = Math.round(panel.getBoundingClientRect().width);
-      localStorage.setItem(WIDTH_KEY, String(w));
+      const h = Math.round(panel.getBoundingClientRect().height);
+      localStorage.setItem(HEIGHT_KEY, String(h));
     });
   }
 
