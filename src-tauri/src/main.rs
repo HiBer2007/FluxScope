@@ -693,7 +693,7 @@ fn main() {
     let eng_setup = Arc::clone(&engine);
     let waiters_setup = Arc::clone(&waiters);
 
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .setup(move |app| {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.set_title("X-HiBer Debug Studio");
