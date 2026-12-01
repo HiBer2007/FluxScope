@@ -55,6 +55,11 @@
     });
   }
 
+  // 启动后预拉起 sidecar，保证“一个 GUI 内随时可调试”
+  setTimeout(() => {
+    ensureBackend().catch((e) => console.warn("NeoKeil 后端预启动失败", e));
+  }, 800);
+
   setInterval(async () => {
     try {
       const s = await invoke("neokeil_status");
